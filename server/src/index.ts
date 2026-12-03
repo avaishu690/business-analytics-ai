@@ -1,0 +1,23 @@
+import { createPlanner } from './ai/createPlanner';
+import { createApp } from './app';
+import { loadConfig } from './config/env';
+import { openReadonlyDatabase } from './db/connection';
+
+const config = loadConfig();
+const db = openReadonlyDatabase(config.dbPath);
+const planner = createPlanner(config);
+const app = createApp({ db, planner, config });
+
+const server = app.listen(config.port, () => {
+  console.log(`API listening on http://localhost:${config.port} (planner: ${planner.name})`);
+});
+
+function shutdown(signal: string) {
+  console.log(`${signal} received, shutting down`);
+  server.close(() => {
+    db.close();
+    process.exit(0);
+  });
+}
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
