@@ -1,5 +1,6 @@
 import type { ChatMessage } from '../hooks/useChat';
 import { ErrorBubble } from './ErrorBubble';
+import { ResultView } from './ResultView';
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -17,7 +18,7 @@ export function MessageBubble({ message, onAsk }: MessageBubbleProps) {
   return (
     <div className="bubble-row assistant">
       <div className={`bubble assistant-bubble ${message.kind === 'error' ? 'error-bubble' : 'result-bubble'}`}>
-        {message.kind === 'error' ? <ErrorBubble error={message.error} onAsk={onAsk} /> : <p className="answer">{message.result.answer}</p>}
+        {message.kind === 'error' ? <ErrorBubble error={message.error} onAsk={onAsk} /> : <ResultView result={message.result} />}
       </div>
     </div>
   );
