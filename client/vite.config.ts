@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: { '/api': { target: apiTarget, changeOrigin: true } },
     },
+    build: {
+      // Recharts alone is ~500 kB minified; the app is a single screen, so one chunk is fine.
+      chunkSizeWarningLimit: 900,
+    },
     preview: {
       proxy: { '/api': { target: apiTarget, changeOrigin: true } },
     },
