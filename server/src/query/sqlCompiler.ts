@@ -9,6 +9,7 @@ export interface CompiledColumn {
   kind: 'dimension' | 'metric';
   format?: ValueFormat;
   isTime?: boolean;
+  additive?: boolean;
 }
 
 export interface CompiledQuery {
@@ -92,7 +93,13 @@ export function compilePlan(plan: ValidatedPlan): CompiledQuery {
     if (!metric) throw compilerBug(`unknown metric ${id}`);
     metric.joins?.forEach((j) => neededJoins.add(j));
     select.push(`${metric.sql} AS ${quote(id)}`);
-    columns.push({ key: id, label: metric.label, kind: 'metric', format: metric.format });
+    columns.push({
+      key: id,
+      label: metric.label,
+      kind: 'metric',
+      format: metric.format,
+      additive: metric.additive ?? true,
+    });
   }
 
   const params: QueryParam[] = [];

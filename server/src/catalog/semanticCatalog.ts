@@ -34,6 +34,8 @@ export interface MetricDef {
   sql: string;
   format: ValueFormat;
   description?: string;
+  /** Rates and averages cannot be summed across groups. Defaults to true. */
+  additive?: boolean;
   /** Filtering on these dimensions would make the metric meaningless (e.g. status for rates). */
   disallowFiltersOn?: string[];
   joins?: string[];
@@ -161,6 +163,7 @@ const onboarding: DatasetDef = {
       sql: rate('REJECTED'),
       format: 'percent',
       description: 'Rejected / decided (approved + rejected) applications; pending excluded.',
+      additive: false,
       disallowFiltersOn: ['status', 'rejection_reason'],
     },
     approval_rate: {
@@ -168,6 +171,7 @@ const onboarding: DatasetDef = {
       sql: rate('APPROVED'),
       format: 'percent',
       description: 'Approved / decided (approved + rejected) applications; pending excluded.',
+      additive: false,
       disallowFiltersOn: ['status', 'rejection_reason'],
     },
   },
@@ -216,7 +220,12 @@ const transactions: DatasetDef = {
   metrics: {
     total_value: { label: 'Total transaction value', sql: 'ROUND(SUM(t.amount), 2)', format: 'currency' },
     transaction_count: { label: 'Transactions', sql: 'COUNT(*)', format: 'number' },
-    avg_value: { label: 'Average transaction value', sql: 'ROUND(AVG(t.amount), 2)', format: 'currency' },
+    avg_value: {
+      label: 'Average transaction value',
+      sql: 'ROUND(AVG(t.amount), 2)',
+      format: 'currency',
+      additive: false,
+    },
   },
 };
 
