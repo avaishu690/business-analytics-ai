@@ -61,7 +61,7 @@ export function ChatWindow({ messages, isLoading, suggestions, onSend }: ChatWin
       </div>
 
       {suggestions.length > 0 && (
-        <div className="chips" aria-label="Suggested questions">
+        <div className={`chips ${messages.length > 0 ? 'compact' : ''}`} aria-label="Suggested questions">
           {suggestions.map((q) => (
             <button key={q} type="button" className="chip" onClick={() => submit(q)} disabled={isLoading}>
               {q}
